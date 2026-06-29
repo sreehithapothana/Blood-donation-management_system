@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Page Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="page-title"><i class="bi bi-bar-chart-fill me-2 text-danger"></i>Dashboard</h1>
+      <p class="text-muted mb-0">System overview and real-time statistics</p>
+    </div>
+    <a href="{{ url_for('admin.panel') }}" class="btn btn-outline-danger">
+      <i class="bi bi-shield-lock me-1"></i>Admin Panel
+    </a>
+  </div>
+
+  <!-- =========================================================================
+       STATS ROW
+       ========================================================================= -->
+  <div class="row g-4 mb-5">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card--blue">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-number">{{ total_donors }}</div>
+        <div class="stat-label">Total Donors</div>
+        <a href="{{ url_for('donors.list_donors') }}" class="stat-link">View all →</a>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card--green">
+        <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+        <div class="stat-number">{{ active_donors }}</div>
+        <div class="stat-label">Active Donors</div>
+        <a href="{{ url_for('donors.list_donors', available='yes') }}" class="stat-link">View active →</a>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card--orange">
+        <div class="stat-icon"><i class="bi bi-clock-fill"></i></div>
+        <div class="stat-number">{{ pending_requests }}</div>
+        <div class="stat-label">Pending Requests</div>
+        <a href="{{ url_for('requests.list_requests', status='Pending') }}" class="stat-link">View pending →</a>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card--red">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="stat-number">{{ critical_requests }}</div>
+        <div class="stat-label">Critical Requests</div>
+        <a href="{{ url_for('requests.list_requests', urgency='Critical') }}" class="stat-link">View critical →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       BLOOD STOCK INVENTORY
+       ========================================================================= -->
+  <div class="card shadow-sm mb-5">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-droplet-fill text-danger me-2"></i>Blood Stock Inventory</h5>
+      <a href="{{ url_for('admin.blood_stock') }}" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-pencil me-1"></i>Manage Stock
+      </a>
+    </div>
+    <div class="card-body">
+      {% if blood_stock %}
+        <div class="row g-3">
+          {% for stock in blood_stock %}
+            <div class="col-6 col-md-3">
+              <div class="stock-item">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="stock-group-label">{{ stock.blood_group }}</span>
+                  <span class="badge bg-{{ stock.stock_badge }}">{{ stock.stock_status }}</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                  <div class="progress-bar {{ stock.progress_bar_class }}"
+                       role="progressbar"
+                       style="width: {{ stock.stock_percentage }}%"
+                       aria-valuenow="{{ stock.stock_percentage }}"
+                       aria-valuemin="0" aria-valuemax="100">
+                  </div>
+                </div>
+                <small class="text-muted">{{ stock.units_available }} / 100 units</small>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-3">No stock data available.
+          <a href="{{ url_for('admin.blood_stock') }}">Initialize stock</a>.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       RECENT ACTIVITY (Two-column)
+       ========================================================================= -->
+  <div class="row g-4">
+
+    <!-- Recent Blood Requests -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-clipboard2-pulse text-danger me-2"></i>Recent Requests</h5>
+          <a href="{{ url_for('requests.list_requests') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if recent_requests %}
+            <ul class="list-group list-group-flush">
+              {% for req in recent_requests %}
+                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                  <div>
+                    <a href="{{ url_for('requests.view_request', request_id=req.id) }}"
+                       class="fw-semibold text-decoration-none text-dark">
+                      {{ req.patient_name }}
+                    </a>
+                    <br>
+                    <small class="text-muted">
+                      {{ req.blood_group }} &bull; {{ req.hospital_name }}
+                    </small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-{{ req.urgency_badge }}">{{ req.urgency }}</span><br>
+                    <span class="badge bg-{{ req.status_badge }} mt-1">{{ req.status }}</span>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>No requests yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Donors -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-person-plus text-danger me-2"></i>Recent Donors</h5>
+          <a href="{{ url_for('donors.list_donors') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if recent_donors %}
+            <ul class="list-group list-group-flush">
+              {% for donor in recent_donors %}
+                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                  <div>
+                    <a href="{{ url_for('donors.view_donor', donor_id=donor.id) }}"
+                       class="fw-semibold text-decoration-none text-dark">
+                      {{ donor.name }}
+                    </a>
+                    <br>
+                    <small class="text-muted">{{ donor.city }}</small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-danger fs-6">{{ donor.blood_group }}</span><br>
+                    <span class="badge bg-{{ donor.availability_badge }} mt-1">
+                      {{ donor.availability_label }}
+                    </span>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-people fs-3 d-block mb-2"></i>No donors registered yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row -->
+</div><!-- /container -->
+{% endblock %}

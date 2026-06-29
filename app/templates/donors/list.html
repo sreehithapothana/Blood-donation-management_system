@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Donors Directory{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+    <div>
+      <h1 class="page-title mb-1"><i class="bi bi-people-fill me-2 text-danger"></i>Donors Directory</h1>
+      <p class="text-muted mb-0">Browse and search our community of lifesavers. ({{ donors|length }} found)</p>
+    </div>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('donors.add_donor') }}" class="btn hero-btn-primary rounded-pill px-4">
+      <i class="bi bi-person-plus me-1"></i>Add Donor
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- =========================================================================
+       MODERN FILTER BAR (Glassmorphism)
+       ========================================================================= -->
+  <div class="filter-bar" data-aos="fade-up" data-aos-delay="100">
+    <form method="GET" action="{{ url_for('donors.list_donors') }}" class="row g-3 align-items-end">
+      
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-droplet-fill text-danger me-1"></i>Blood Group</label>
+        <select name="blood_group" class="form-select modern-form-control">
+          <option value="">All Groups</option>
+          {% for group in blood_groups %}
+            <option value="{{ group }}" {{ 'selected' if selected_group == group }}>{{ group }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-geo-alt-fill text-danger me-1"></i>City</label>
+        <input type="text" name="city" class="form-control modern-form-control" placeholder="e.g. Mumbai" value="{{ selected_city }}">
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-2">
+        <label class="modern-form-label"><i class="bi bi-toggle-on text-danger me-1"></i>Availability</label>
+        <select name="available" class="form-select modern-form-control">
+          <option value="">All Status</option>
+          <option value="yes" {{ 'selected' if selected_available == 'yes' }}>Available Only</option>
+          <option value="no" {{ 'selected' if selected_available == 'no' }}>Unavailable</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-search text-danger me-1"></i>Search Name</label>
+        <input type="text" name="search" class="form-control modern-form-control" placeholder="Search donors..." value="{{ search }}">
+      </div>
+
+      <div class="col-12 col-md-1 d-flex gap-2">
+        <button type="submit" class="btn btn-danger w-100 rounded-3 py-2" title="Filter">
+          <i class="bi bi-funnel-fill"></i>
+        </button>
+        <a href="{{ url_for('donors.list_donors') }}" class="btn btn-outline-secondary w-100 rounded-3 py-2" title="Clear Filters">
+          <i class="bi bi-x-circle"></i>
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- =========================================================================
+       DONORS TABLE (Premium Style)
+       ========================================================================= -->
+  <div class="modern-card" data-aos="fade-up" data-aos-delay="200">
+    <div class="modern-table-wrapper table-responsive">
+      {% if donors %}
+        <table class="table modern-table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Donor Details</th>
+              <th>Blood Group</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in donors %}
+              <tr>
+                <!-- Name & Contact -->
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                      {{ d.name[0].upper() }}
+                    </div>
+                    <div>
+                      <h6 class="mb-0 fw-bold text-dark">{{ d.name }}</h6>
+                      <small class="text-muted"><i class="bi bi-telephone-fill me-1"></i>{{ d.phone }}</small>
+                    </div>
+                  </div>
+                </td>
+                
+                <!-- Blood Group Badge -->
+                <td>
+                  <span class="badge-modern badge-blood">
+                    <i class="bi bi-droplet-fill"></i> {{ d.blood_group }}
+                  </span>
+                </td>
+                
+                <!-- City -->
+                <td>
+                  <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ d.city }}</span>
+                </td>
+                
+                <!-- Availability Status -->
+                <td>
+                  {% if d.is_available %}
+                    <span class="badge-modern badge-available">
+                      <i class="bi bi-check-circle-fill"></i> Available
+                    </span>
+                  {% else %}
+                    <span class="badge-modern badge-unavailable">
+                      <i class="bi bi-x-circle-fill"></i> Unavailable
+                    </span>
+                  {% endif %}
+                </td>
+                
+                <!-- Actions -->
+                <td class="text-end">
+                  <a href="{{ url_for('donors.view_donor', donor_id=d.id) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                    View Profile
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+          <div class="display-1 text-muted opacity-25 mb-3"><i class="bi bi-search"></i></div>
+          <h4 class="text-dark">No Donors Found</h4>
+          <p class="text-muted">Try adjusting your search filters or clear them to see all donors.</p>
+          <a href="{{ url_for('donors.list_donors') }}" class="btn btn-outline-danger mt-2">Clear Filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block title %}Create Donor Account{% endblock %}
+
+{% block content %}
+<div class="auth-page auth-page--register">
+
+  <div class="auth-blob auth-blob--red-1"></div>
+  <div class="auth-blob auth-blob--red-2"></div>
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+
+        <!-- Progress Header -->
+        <div class="text-center mb-4 animate-fadein">
+          <div class="auth-icon-wrap auth-icon-wrap--red mx-auto mb-3">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <h1 class="auth-title">Create Your Donor Account</h1>
+          <p class="auth-subtitle">
+            Join BloodLink and start saving lives today.
+            Your information helps patients find the right donor.
+          </p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3 mb-3">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Registration Card -->
+        <div class="auth-card shadow-xl animate-fadein">
+          <div class="auth-card__strip auth-card__strip--red"></div>
+          <div class="auth-card__body p-4 p-lg-5">
+
+            <form method="POST"
+                  action="{{ url_for('auth.register') }}"
+                  novalidate
+                  id="donor-register-form">
+              {{ form.hidden_tag() }}
+
+              <!-- ── SECTION 1: Personal Information ─────────────────────── -->
+              <div class="register-section mb-4">
+                <h5 class="register-section-title">
+                  <span class="register-section-num">1</span>
+                  <i class="bi bi-person me-2"></i>Personal Information
+                </h5>
+                <div class="row g-3">
+
+                  <div class="col-12">
+                    <label class="auth-label" for="name">Full Name</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-person auth-input-icon"></i>
+                      {{ form.name(
+                          class="auth-input " + ("auth-input--error" if form.name.errors else ""),
+                          id="name"
+                      ) }}
+                    </div>
+                    {% for e in form.name.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="auth-label" for="email">Email Address</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-envelope auth-input-icon"></i>
+                      {{ form.email(
+                          class="auth-input " + ("auth-input--error" if form.email.errors else ""),
+                          id="email"
+                      ) }}
+                    </div>
+                    {% for e in form.email.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="auth-label" for="phone">Phone Number</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-telephone auth-input-icon"></i>
+                      {{ form.phone(
+                          class="auth-input " + ("auth-input--error" if form.phone.errors else ""),
+                          id="phone"
+                      ) }}
+                    </div>
+                    {% for e in form.phone.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="auth-label" for="age">Age</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-calendar auth-input-icon"></i>
+                      {{ form.age(
+                          class="auth-input " + ("auth-input--error" if form.age.errors else ""),
+                          id="age"
+                      ) }}
+                    </div>
+                    {% for e in form.age.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="auth-label" for="gender">Gender</label>
+                    {{ form.gender(
+                        class="auth-input auth-select " + ("auth-input--error" if form.gender.errors else ""),
+                        id="gender"
+                    ) }}
+                    {% for e in form.gender.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="auth-label" for="blood_group">Blood Group</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-droplet auth-input-icon"></i>
+                      {{ form.blood_group(
+                          class="auth-input auth-select " + ("auth-input--error" if form.blood_group.errors else ""),
+                          id="blood_group"
+                      ) }}
+                    </div>
+                    {% for e in form.blood_group.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- ── SECTION 2: Location ──────────────────────────────────── -->
+              <div class="register-section mb-4">
+                <h5 class="register-section-title">
+                  <span class="register-section-num">2</span>
+                  <i class="bi bi-geo-alt me-2"></i>Location
+                </h5>
+                <div class="row g-3">
+
+                  <div class="col-md-5">
+                    <label class="auth-label" for="city">City</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-building auth-input-icon"></i>
+                      {{ form.city(
+                          class="auth-input " + ("auth-input--error" if form.city.errors else ""),
+                          id="city"
+                      ) }}
+                    </div>
+                    {% for e in form.city.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-7">
+                    <label class="auth-label" for="address">Address <span class="text-muted fw-normal">(optional)</span></label>
+                    {{ form.address(
+                        class="auth-input auth-textarea " + ("auth-input--error" if form.address.errors else ""),
+                        id="address"
+                    ) }}
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- ── SECTION 3: Password ──────────────────────────────────── -->
+              <div class="register-section mb-4">
+                <h5 class="register-section-title">
+                  <span class="register-section-num">3</span>
+                  <i class="bi bi-shield-lock me-2"></i>Set Password
+                </h5>
+
+                <!-- Password strength bar -->
+                <div class="mb-3">
+                  <div class="password-strength-bar" id="strength-bar">
+                    <div class="password-strength-bar__fill" id="strength-fill"></div>
+                  </div>
+                  <small class="password-strength-label" id="strength-label"></small>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="auth-label" for="password">Password</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-lock auth-input-icon"></i>
+                      {{ form.password(
+                          class="auth-input " + ("auth-input--error" if form.password.errors else ""),
+                          id="password",
+                          oninput="checkStrength(this.value)"
+                      ) }}
+                      <button type="button" class="auth-toggle-pass"
+                              onclick="togglePassword('password', this)" tabindex="-1"
+                              id="toggle-pass-reg-btn">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                    {% for e in form.password.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="auth-label" for="confirm_password">Confirm Password</label>
+                    <div class="auth-input-wrap">
+                      <i class="bi bi-lock-fill auth-input-icon"></i>
+                      {{ form.confirm_password(
+                          class="auth-input " + ("auth-input--error" if form.confirm_password.errors else ""),
+                          id="confirm_password"
+                      ) }}
+                      <button type="button" class="auth-toggle-pass"
+                              onclick="togglePassword('confirm_password', this)" tabindex="-1"
+                              id="toggle-confirm-btn">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                    {% for e in form.confirm_password.errors %}
+                      <p class="auth-field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <div class="auth-hint mt-2">
+                  <i class="bi bi-shield-check me-1"></i>
+                  Passwords are encrypted with PBKDF2-SHA256 — we never store plain text.
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                <a href="{{ url_for('auth.donor_login') }}"
+                   class="btn auth-btn auth-btn--outline flex-fill"
+                   id="back-to-login-btn">
+                  <i class="bi bi-arrow-left me-2"></i>Back to Login
+                </a>
+                <button type="submit"
+                        class="btn auth-btn auth-btn--red flex-fill"
+                        id="register-submit-btn">
+                  <i class="bi bi-person-check me-2"></i>Create My Account
+                </button>
+              </div>
+
+            </form>
+          </div><!-- /auth-card__body -->
+        </div><!-- /auth-card -->
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Show/hide password
+function togglePassword(fieldId, btn) {
+  const field = document.getElementById(fieldId);
+  const icon  = btn.querySelector('i');
+  if (field.type === 'password') {
+    field.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    field.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+
+// Live password strength checker
+function checkStrength(value) {
+  const fill  = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  let score = 0;
+  if (value.length >= 6)  score++;
+  if (value.length >= 10) score++;
+  if (/[A-Z]/.test(value)) score++;
+  if (/[0-9]/.test(value)) score++;
+  if (/[^A-Za-z0-9]/.test(value)) score++;
+
+  const levels = [
+    { pct: 0,   color: '#e5e7eb', text: '' },
+    { pct: 20,  color: '#ef4444', text: 'Very Weak' },
+    { pct: 40,  color: '#f97316', text: 'Weak' },
+    { pct: 60,  color: '#eab308', text: 'Fair' },
+    { pct: 80,  color: '#22c55e', text: 'Strong' },
+    { pct: 100, color: '#16a34a', text: 'Very Strong' },
+  ];
+  const lv = levels[score] || levels[0];
+  fill.style.width = lv.pct + '%';
+  fill.style.background = lv.color;
+  label.textContent = lv.text;
+  label.style.color = lv.color;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+    <div>
+      <h1 class="page-title mb-1"><i class="bi bi-droplet-fill me-2 text-danger"></i>Blood Requests</h1>
+      <p class="text-muted mb-0">Manage and fulfill active requests for patients in need. ({{ blood_requests|length }} found)</p>
+    </div>
+    <a href="{{ url_for('requests.add_request') }}" class="btn hero-btn-primary rounded-pill px-4">
+      <i class="bi bi-plus-lg me-1"></i>New Request
+    </a>
+  </div>
+
+  <!-- =========================================================================
+       MODERN FILTER BAR (Glassmorphism)
+       ========================================================================= -->
+  <div class="filter-bar" data-aos="fade-up" data-aos-delay="100">
+    <form method="GET" action="{{ url_for('requests.list_requests') }}" class="row g-3 align-items-end">
+      
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-droplet text-danger me-1"></i>Blood Group</label>
+        <select name="blood_group" class="form-select modern-form-control">
+          <option value="">All Groups</option>
+          {% for group in blood_groups %}
+            <option value="{{ group }}" {{ 'selected' if selected_group == group }}>{{ group }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-activity text-danger me-1"></i>Status</label>
+        <select name="status" class="form-select modern-form-control">
+          <option value="">All Statuses</option>
+          <option value="Pending" {{ 'selected' if selected_status == 'Pending' }}>Pending</option>
+          <option value="Approved" {{ 'selected' if selected_status == 'Approved' }}>Approved</option>
+          <option value="Rejected" {{ 'selected' if selected_status == 'Rejected' }}>Rejected</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-2">
+        <label class="modern-form-label"><i class="bi bi-exclamation-triangle text-danger me-1"></i>Urgency</label>
+        <select name="urgency" class="form-select modern-form-control">
+          <option value="">All Levels</option>
+          <option value="Low" {{ 'selected' if selected_urgency == 'Low' }}>Low</option>
+          <option value="Medium" {{ 'selected' if selected_urgency == 'Medium' }}>Medium</option>
+          <option value="Critical" {{ 'selected' if selected_urgency == 'Critical' }}>Critical</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="modern-form-label"><i class="bi bi-search text-danger me-1"></i>Search Patient/Hospital</label>
+        <input type="text" name="search" class="form-control modern-form-control" placeholder="Search..." value="{{ search }}">
+      </div>
+
+      <div class="col-12 col-md-1 d-flex gap-2">
+        <button type="submit" class="btn btn-danger w-100 rounded-3 py-2" title="Filter">
+          <i class="bi bi-funnel-fill"></i>
+        </button>
+        <a href="{{ url_for('requests.list_requests') }}" class="btn btn-outline-secondary w-100 rounded-3 py-2" title="Clear Filters">
+          <i class="bi bi-x-circle"></i>
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- =========================================================================
+       REQUESTS TABLE (Premium Style)
+       ========================================================================= -->
+  <div class="modern-card" data-aos="fade-up" data-aos-delay="200">
+    <div class="modern-table-wrapper table-responsive">
+      {% if blood_requests %}
+        <table class="table modern-table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Patient / Hospital</th>
+              <th>Group & Units</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in blood_requests %}
+              <tr>
+                <!-- Patient / Hospital -->
+                <td>
+                  <h6 class="mb-0 fw-bold text-dark">{{ req.patient_name }}</h6>
+                  <small class="text-muted"><i class="bi bi-hospital me-1"></i>{{ req.hospital_name }}, {{ req.hospital_city }}</small>
+                </td>
+                
+                <!-- Group & Units -->
+                <td>
+                  <span class="badge-modern badge-blood mb-1">
+                    <i class="bi bi-droplet-fill"></i> {{ req.blood_group }}
+                  </span>
+                  <div class="small fw-semibold text-muted">{{ req.units_required }} Unit(s)</div>
+                </td>
+                
+                <!-- Urgency -->
+                <td>
+                  <span class="badge bg-{{ req.urgency_badge }} rounded-pill px-3 py-2">
+                    {{ req.urgency_icon }} {{ req.urgency }}
+                  </span>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span class="badge bg-{{ req.status_badge }} bg-opacity-25 text-{{ req.status_badge }} rounded-pill px-3 py-2 fw-bold">
+                    {% if req.status == 'Pending' %}
+                      <i class="bi bi-hourglass-split me-1"></i> Pending
+                    {% elif req.status == 'Approved' %}
+                      <i class="bi bi-check-circle-fill me-1"></i> Approved
+                    {% else %}
+                      <i class="bi bi-x-circle-fill me-1"></i> Rejected
+                    {% endif %}
+                  </span>
+                </td>
+
+                <!-- Date -->
+                <td>
+                  <span class="text-muted">{{ req.requested_on.strftime('%d %b %Y') }}</span>
+                </td>
+                
+                <!-- Actions -->
+                <td class="text-end">
+                  <a href="{{ url_for('requests.view_request', request_id=req.id) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                    View Details
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+          <div class="display-1 text-muted opacity-25 mb-3"><i class="bi bi-search"></i></div>
+          <h4 class="text-dark">No Requests Found</h4>
+          <p class="text-muted">Adjust your filters or submit a new blood request.</p>
+          <a href="{{ url_for('requests.list_requests') }}" class="btn btn-outline-danger mt-2">Clear Filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

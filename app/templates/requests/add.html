@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Request Blood{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-4" data-aos="fade-right">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-danger text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('requests.list_requests') }}" class="text-danger text-decoration-none">Requests</a></li>
+          <li class="breadcrumb-item active">New Request</li>
+        </ol>
+      </nav>
+
+      <!-- Form Card -->
+      <div class="modern-card" data-aos="fade-up">
+        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+          <h3 class="mb-1 fw-bold text-dark"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Request Blood</h3>
+          <p class="text-muted">Please fill in the patient and hospital details accurately to process your request.</p>
+        </div>
+        
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('requests.add_request') }}" novalidate id="request-form">
+            {{ form.hidden_tag() }}
+
+            <!-- PATIENT DETAILS -->
+            <h6 class="text-uppercase fw-bold text-muted mb-3 mt-2" style="letter-spacing: 1px;">
+              <i class="bi bi-person-bounding-box me-2"></i>Patient Details
+            </h6>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                {{ form.patient_name.label(class="modern-form-label") }}
+                {{ form.patient_name(class="form-control modern-form-control " + ("is-invalid" if form.patient_name.errors else ""), placeholder="Full Name of Patient") }}
+                {% for error in form.patient_name.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.blood_group.label(class="modern-form-label") }}
+                {{ form.blood_group(class="form-select modern-form-control " + ("is-invalid" if form.blood_group.errors else "")) }}
+                {% for error in form.blood_group.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.units_required.label(class="modern-form-label") }}
+                {{ form.units_required(class="form-control modern-form-control " + ("is-invalid" if form.units_required.errors else ""), placeholder="e.g. 2") }}
+                {% for error in form.units_required.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- HOSPITAL DETAILS -->
+            <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">
+              <i class="bi bi-hospital me-2"></i>Hospital Details
+            </h6>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                {{ form.hospital_name.label(class="modern-form-label") }}
+                {{ form.hospital_name(class="form-control modern-form-control " + ("is-invalid" if form.hospital_name.errors else ""), placeholder="Name of Hospital") }}
+                {% for error in form.hospital_name.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.hospital_city.label(class="modern-form-label") }}
+                {{ form.hospital_city(class="form-control modern-form-control " + ("is-invalid" if form.hospital_city.errors else ""), placeholder="City") }}
+                {% for error in form.hospital_city.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.contact_number.label(class="modern-form-label") }}
+                {{ form.contact_number(class="form-control modern-form-control " + ("is-invalid" if form.contact_number.errors else ""), placeholder="Emergency Contact Number") }}
+                {% for error in form.contact_number.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- REQUEST DETAILS -->
+            <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">
+              <i class="bi bi-card-text me-2"></i>Request Details
+            </h6>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                {{ form.requested_by.label(class="modern-form-label") }}
+                {{ form.requested_by(class="form-control modern-form-control " + ("is-invalid" if form.requested_by.errors else ""), placeholder="Your Name / Relation") }}
+                {% for error in form.requested_by.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.urgency.label(class="modern-form-label") }}
+                {{ form.urgency(class="form-select modern-form-control " + ("is-invalid" if form.urgency.errors else "")) }}
+                {% for error in form.urgency.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12">
+                {{ form.notes.label(class="modern-form-label") }}
+                {{ form.notes(class="form-control modern-form-control " + ("is-invalid" if form.notes.errors else ""), rows="3", placeholder="Any specific requirements or instructions...") }}
+                {% for error in form.notes.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <hr class="mb-4 text-muted">
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ url_for('requests.list_requests') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+              <button type="submit" class="btn btn-danger rounded-pill px-4">
+                <i class="bi bi-send-fill me-1"></i>Submit Request
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

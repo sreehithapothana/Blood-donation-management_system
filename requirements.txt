@@ -1,0 +1,58 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# requirements.txt — Python Package Dependencies
+# Blood Donation Management System
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Install all:
+#     python -m pip install -r requirements.txt
+#
+# Pin exact versions to ensure reproducibility across machines.
+# Use `python -m pip freeze > requirements.txt` to update after adding packages.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── CORE FRAMEWORK ────────────────────────────────────────────────────────────
+# Flask: Lightweight WSGI web framework.
+# Provides routing, request/response handling, session management, and Jinja2.
+Flask==3.0.3
+
+# ── DATABASE ──────────────────────────────────────────────────────────────────
+# Flask-SQLAlchemy: Integrates SQLAlchemy ORM with Flask.
+# SQLAlchemy maps Python classes ↔ database tables.
+# Supports SQLite (dev), PostgreSQL/MySQL (prod) via config change only.
+Flask-SQLAlchemy==3.1.1
+
+# Flask-Migrate: Schema migration tool (wraps Alembic).
+# Tracks and applies incremental DB schema changes without data loss.
+# Commands: flask db init → flask db migrate → flask db upgrade
+Flask-Migrate==4.0.7
+
+# ── FORMS & SECURITY ──────────────────────────────────────────────────────────
+# Flask-WTF: Integrates WTForms with Flask.
+# Provides: CSRF protection, form validation, file upload helpers.
+Flask-WTF==1.2.1
+
+# WTForms: Form field definitions and server-side validation library.
+WTForms==3.1.2
+
+# ── PASSWORD HASHING ──────────────────────────────────────────────────────────
+# Werkzeug: Flask's utility library — already installed as a Flask dependency.
+# We use: werkzeug.security.generate_password_hash / check_password_hash
+# Algorithm: PBKDF2-HMAC-SHA256 with a random salt (secure by default)
+# NOTE: Werkzeug is listed here for clarity; it installs with Flask automatically.
+Werkzeug==3.1.3
+
+# ── EMAIL VALIDATION ──────────────────────────────────────────────────────────
+# Required by WTForms Email() validator.
+# Validates email format + DNS record existence.
+email-validator==2.1.1
+
+# ── ENVIRONMENT VARIABLES ─────────────────────────────────────────────────────
+# Loads key=value pairs from a .env file into os.environ.
+# Keeps secrets (SECRET_KEY, DB password) out of source code.
+python-dotenv==1.0.1
+
+# 🗄️ PRODUCTION SERVER 🗄️
+# Gunicorn: Python WSGI HTTP Server for UNIX.
+# Required for deploying to platforms like Render, Heroku, PythonAnywhere.
+gunicorn==22.0.0
+

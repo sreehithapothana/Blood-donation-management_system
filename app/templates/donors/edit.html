@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-4" data-aos="fade-right">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-danger text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('donors.list_donors') }}" class="text-danger text-decoration-none">Donors</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('donors.view_donor', donor_id=donor.id) }}" class="text-danger text-decoration-none">{{ donor.name }}</a></li>
+          <li class="breadcrumb-item active">Edit Profile</li>
+        </ol>
+      </nav>
+
+      <!-- Form Card -->
+      <div class="modern-card" data-aos="fade-up">
+        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+          <h3 class="mb-1 fw-bold text-dark"><i class="bi bi-pencil-square text-danger me-2"></i>Edit Donor Profile</h3>
+          <p class="text-muted">Update details for {{ donor.name }}.</p>
+        </div>
+        
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('donors.edit_donor', donor_id=donor.id) }}" novalidate id="donor-form">
+            {{ form.hidden_tag() }}
+
+            <!-- PERSONAL INFORMATION -->
+            <h6 class="text-uppercase fw-bold text-muted mb-3 mt-2" style="letter-spacing: 1px;">
+              <i class="bi bi-person me-2"></i>Personal Info
+            </h6>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                {{ form.name.label(class="modern-form-label") }}
+                {{ form.name(class="form-control modern-form-control " + ("is-invalid" if form.name.errors else ""), placeholder="Full Name") }}
+                {% for error in form.name.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.email.label(class="modern-form-label") }}
+                {{ form.email(class="form-control modern-form-control " + ("is-invalid" if form.email.errors else ""), placeholder="Email Address") }}
+                {% for error in form.email.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.phone.label(class="modern-form-label") }}
+                {{ form.phone(class="form-control modern-form-control " + ("is-invalid" if form.phone.errors else ""), placeholder="Phone Number") }}
+                {% for error in form.phone.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- MEDICAL & LOCATION -->
+            <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">
+              <i class="bi bi-heart-pulse me-2"></i>Medical & Location
+            </h6>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                {{ form.blood_group.label(class="modern-form-label") }}
+                {{ form.blood_group(class="form-select modern-form-control " + ("is-invalid" if form.blood_group.errors else "")) }}
+                {% for error in form.blood_group.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-4">
+                {{ form.age.label(class="modern-form-label") }}
+                {{ form.age(class="form-control modern-form-control " + ("is-invalid" if form.age.errors else ""), placeholder="Age") }}
+                {% for error in form.age.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-4">
+                {{ form.gender.label(class="modern-form-label") }}
+                {{ form.gender(class="form-select modern-form-control " + ("is-invalid" if form.gender.errors else "")) }}
+                {% for error in form.gender.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.city.label(class="modern-form-label") }}
+                {{ form.city(class="form-control modern-form-control " + ("is-invalid" if form.city.errors else ""), placeholder="City") }}
+                {% for error in form.city.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.last_donated.label(class="modern-form-label") }}
+                {{ form.last_donated(class="form-control modern-form-control " + ("is-invalid" if form.last_donated.errors else "")) }}
+                {% for error in form.last_donated.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12">
+                {{ form.address.label(class="modern-form-label") }}
+                {{ form.address(class="form-control modern-form-control " + ("is-invalid" if form.address.errors else ""), rows="2", placeholder="Full Address (Optional)") }}
+                {% for error in form.address.errors %}
+                  <div class="invalid-feedback fw-semibold">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- STATUS -->
+            <div class="form-check form-switch mb-4">
+              {{ form.is_available(class="form-check-input " + ("is-invalid" if form.is_available.errors else ""), id="isAvailableSwitch") }}
+              <label class="form-check-label fw-semibold text-dark" for="isAvailableSwitch">
+                Donor is currently available for donation
+              </label>
+            </div>
+
+            <hr class="mb-4 text-muted">
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ url_for('donors.view_donor', donor_id=donor.id) }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+              <button type="submit" class="btn btn-danger rounded-pill px-4">
+                <i class="bi bi-save me-1"></i>Save Changes
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

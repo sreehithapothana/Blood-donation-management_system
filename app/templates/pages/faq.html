@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Frequently Asked Questions{% endblock %}
+
+{% block content %}
+<div class="container py-5" data-aos="fade-up">
+  <div class="text-center mb-5">
+    <h1 class="fw-bold"><i class="bi bi-question-circle text-danger me-2"></i>Frequently Asked Questions</h1>
+    <p class="text-muted">Find answers to the most common questions about donating blood.</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="accordion" id="faqAccordion">
+        <!-- FAQ Item 1 -->
+        <div class="accordion-item mb-3 border-0 shadow-sm rounded">
+          <h2 class="accordion-header" id="headingOne">
+            <button class="accordion-button rounded fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+              Who is eligible to donate blood?
+            </button>
+          </h2>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              Generally, you must be at least 17 years old, weigh at least 110 lbs, and be in good health to donate. Specific eligibility requirements may vary depending on local regulations.
+            </div>
+          </div>
+        </div>
+        
+        <!-- FAQ Item 2 -->
+        <div class="accordion-item mb-3 border-0 shadow-sm rounded">
+          <h2 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed rounded fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+              How long does the donation process take?
+            </button>
+          </h2>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              The entire process from registration to refreshments usually takes about 45 minutes to an hour. The actual blood draw only takes about 8-10 minutes.
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ Item 3 -->
+        <div class="accordion-item mb-3 border-0 shadow-sm rounded">
+          <h2 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed rounded fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+              Is it safe to donate blood?
+            </button>
+          </h2>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              Absolutely. A new, sterile needle is used for each donor and discarded after one use. It is impossible to contract any disease from donating blood.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

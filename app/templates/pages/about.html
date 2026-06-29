@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<div class="container py-5" data-aos="fade-up">
+  <div class="row align-items-center mb-5">
+    <div class="col-lg-6">
+      <h1 class="fw-bold mb-4">About BloodLink</h1>
+      <p class="text-muted fs-5">
+        BloodLink is a modern, production-ready healthcare platform dedicated to bridging the gap between passionate blood donors and patients in critical need. 
+      </p>
+      <p class="text-muted">
+        Our system provides an intuitive interface for managing blood inventory, tracking real-time requests, and coordinating life-saving donations across the community. Built with cutting-edge web technologies, BloodLink ensures speed, security, and reliability when it matters most.
+      </p>
+    </div>
+    <div class="col-lg-6 text-center">
+      <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 250px; height: 250px;">
+        <i class="bi bi-droplet-fill text-danger" style="font-size: 8rem;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 text-center mt-4">
+    <div class="col-md-4">
+      <div class="modern-card p-4 h-100 border-top border-danger border-4">
+        <i class="bi bi-heart-pulse-fill text-danger fs-1 mb-3"></i>
+        <h4 class="fw-bold">Our Mission</h4>
+        <p class="text-muted small">To ensure that no life is lost due to a shortage of blood by making donation easy, accessible, and fast.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="modern-card p-4 h-100 border-top border-primary border-4">
+        <i class="bi bi-shield-check text-primary fs-1 mb-3"></i>
+        <h4 class="fw-bold">Our Vision</h4>
+        <p class="text-muted small">A world where a secure, centralized blood network connects every hospital and donor seamlessly.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="modern-card p-4 h-100 border-top border-success border-4">
+        <i class="bi bi-people-fill text-success fs-1 mb-3"></i>
+        <h4 class="fw-bold">Our Community</h4>
+        <p class="text-muted small">Powered by thousands of selfless heroes who volunteer their time and blood to save strangers.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

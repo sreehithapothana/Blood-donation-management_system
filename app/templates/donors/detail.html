@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}{{ donor.name }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4" data-aos="fade-right">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-danger text-decoration-none">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('donors.list_donors') }}" class="text-danger text-decoration-none">Donors</a></li>
+      <li class="breadcrumb-item active">{{ donor.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- =========================================================================
+         LEFT COLUMN: PROFILE CARD
+         ========================================================================= -->
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+      <div class="modern-card text-center h-100">
+        
+        <!-- Header / Avatar -->
+        <div class="bg-dark text-white pt-5 pb-4 position-relative">
+          <div class="position-absolute top-0 end-0 p-3">
+            <span class="badge-modern badge-blood fs-6 shadow-sm">{{ donor.blood_group }}</span>
+          </div>
+          <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center mx-auto mb-3 shadow" 
+               style="width: 100px; height: 100px; font-size: 3rem; font-weight: 800; border: 4px solid rgba(255,255,255,0.2);">
+            {{ donor.name[0].upper() }}
+          </div>
+          <h4 class="fw-bold mb-0">{{ donor.name }}</h4>
+          <p class="text-white-50 mb-0 mt-1"><i class="bi bi-geo-alt-fill me-1"></i>{{ donor.city }}</p>
+        </div>
+
+        <div class="card-body p-4 text-start">
+          
+          <!-- Availability Status -->
+          <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+            <span class="text-muted fw-semibold">Current Status</span>
+            {% if donor.is_available %}
+              <span class="badge-modern badge-available"><i class="bi bi-check-circle-fill"></i> Available</span>
+            {% else %}
+              <span class="badge-modern badge-unavailable"><i class="bi bi-x-circle-fill"></i> Unavailable</span>
+            {% endif %}
+          </div>
+
+          <!-- Contact Details -->
+          <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">Contact Details</h6>
+          <ul class="list-unstyled mb-4">
+            <li class="mb-3 d-flex align-items-center">
+              <div class="bg-danger bg-opacity-10 text-danger rounded p-2 me-3"><i class="bi bi-telephone-fill"></i></div>
+              <span class="fw-medium text-dark">{{ donor.phone }}</span>
+            </li>
+            <li class="mb-3 d-flex align-items-center">
+              <div class="bg-danger bg-opacity-10 text-danger rounded p-2 me-3"><i class="bi bi-envelope-fill"></i></div>
+              <span class="fw-medium text-dark">{{ donor.email }}</span>
+            </li>
+            <li class="mb-3 d-flex align-items-center">
+              <div class="bg-danger bg-opacity-10 text-danger rounded p-2 me-3"><i class="bi bi-house-door-fill"></i></div>
+              <span class="fw-medium text-dark">{{ donor.address or 'Address not provided' }}</span>
+            </li>
+          </ul>
+
+          <!-- Personal Details -->
+          <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">Personal Info</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <div class="bg-light rounded p-3 text-center border">
+                <small class="text-muted d-block">Age</small>
+                <span class="fw-bold text-dark fs-5">{{ donor.age }}</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="bg-light rounded p-3 text-center border">
+                <small class="text-muted d-block">Gender</small>
+                <span class="fw-bold text-dark fs-5">{{ donor.gender }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Quick Actions -->
+          {% if current_user.is_admin %}
+            <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 1px;">Admin Actions</h6>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('donors.edit_donor', donor_id=donor.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit Profile
+              </a>
+              <form method="POST" action="{{ url_for('donors.toggle_availability', donor_id=donor.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary w-100">
+                  <i class="bi bi-toggle-on me-2"></i>Toggle Availability
+                </button>
+              </form>
+              <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteDonorModal">
+                <i class="bi bi-trash me-2"></i>Delete Donor
+              </button>
+            </div>
+          {% endif %}
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         RIGHT COLUMN: DONATION HISTORY
+         ========================================================================= -->
+    <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+      
+      <!-- Stats Header -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="modern-card p-4 d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex justify-content-center align-items-center" style="width:60px; height:60px; font-size:1.5rem;">
+              <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+              <p class="text-muted mb-0 fw-semibold">Total Donations</p>
+              <h2 class="mb-0 fw-bold text-dark">{{ donor.total_donations }}</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="modern-card p-4 d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex justify-content-center align-items-center" style="width:60px; height:60px; font-size:1.5rem;">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <p class="text-muted mb-0 fw-semibold">Last Donated</p>
+              <h4 class="mb-0 fw-bold text-dark">
+                {{ donor.last_donated.strftime('%d %b %Y') if donor.last_donated else 'Never' }}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donation History Table -->
+      <div class="modern-card mb-4">
+        <div class="modern-card-header">
+          <h5 class="modern-card-title"><i class="bi bi-journal-medical text-danger"></i> Donation History</h5>
+          {% if current_user.is_admin %}
+            <button class="btn btn-sm btn-danger rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#logDonationForm">
+              <i class="bi bi-plus-lg me-1"></i>Log Donation
+            </button>
+          {% endif %}
+        </div>
+        
+        <!-- Log Donation Form (Collapsible) -->
+        {% if current_user.is_admin %}
+        <div class="collapse" id="logDonationForm">
+          <div class="card-body bg-light border-bottom">
+            <form method="POST" action="{{ url_for('donors.log_donation', donor_id=donor.id) }}" class="row g-3">
+              {{ donation_form.hidden_tag() }}
+              <div class="col-md-3">
+                {{ donation_form.donation_date.label(class="modern-form-label") }}
+                {{ donation_form.donation_date(class="form-control modern-form-control") }}
+              </div>
+              <div class="col-md-3">
+                {{ donation_form.units_donated.label(class="modern-form-label") }}
+                {{ donation_form.units_donated(class="form-control modern-form-control") }}
+              </div>
+              <div class="col-md-6">
+                {{ donation_form.donated_to.label(class="modern-form-label") }}
+                {{ donation_form.donated_to(class="form-control modern-form-control") }}
+              </div>
+              <div class="col-12">
+                {{ donation_form.notes.label(class="modern-form-label") }}
+                {{ donation_form.notes(class="form-control modern-form-control", rows="2") }}
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Save Record</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="modern-table-wrapper border-0 rounded-0">
+          {% if donations %}
+            <table class="table modern-table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Units</th>
+                  <th>Hospital/Patient</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in donations %}
+                <tr>
+                  <td class="fw-medium">{{ d.donation_date.strftime('%d %b %Y') }}</td>
+                  <td><span class="badge bg-danger rounded-pill px-3">{{ d.units_donated }} Unit(s)</span></td>
+                  <td>{{ d.donated_to or '<span class="text-muted">Not specified</span>'|safe }}</td>
+                  <td><small class="text-muted">{{ d.notes or '-' }}</small></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <div class="text-center py-5">
+              <i class="bi bi-droplet text-muted opacity-25" style="font-size: 3rem;"></i>
+              <p class="mt-3 text-muted">No donation records found for this donor.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     DELETE DONOR MODAL
+     ========================================================================= -->
+<div class="modal fade" id="deleteDonorModal" tabindex="-1" aria-labelledby="deleteDonorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header bg-danger text-white border-0 rounded-top-4">
+        <h5 class="modal-title fw-bold" id="deleteDonorModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="fs-5 text-dark">Are you absolutely sure you want to delete <strong>{{ donor.name }}</strong>?</p>
+        <div class="alert alert-warning mb-0 border-0 bg-warning bg-opacity-10 text-dark">
+          <i class="bi bi-info-circle-fill text-warning me-2"></i> This action cannot be undone. All associated donation history will also be permanently removed.
+        </div>
+      </div>
+      <div class="modal-footer border-0 p-4 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" action="{{ url_for('donors.delete_donor', donor_id=donor.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger rounded-pill px-4">Yes, Delete Donor</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

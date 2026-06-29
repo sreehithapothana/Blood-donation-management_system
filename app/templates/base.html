@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BloodLink — A Blood Donation Management System connecting donors with patients in need." />
+  <title>{% block title %}BloodLink{% endblock %} | BloodLink</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Global Loader Overlay -->
+<div id="global-loader">
+  <div class="loader-drop"><i class="bi bi-droplet-fill"></i></div>
+</div><!-- =========================================================================
+     NAVIGATION BAR
+     ========================================================================= -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNav">
+  <div class="container">
+
+    <!-- Brand Logo -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+      <span class="brand-icon">🩸</span>
+      <span class="brand-text">BloodLink</span>
+    </a>
+
+    <!-- Mobile Toggle -->
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navMenu"
+            aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Nav Links -->
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.endpoint == 'main.index' }}"
+             href="{{ url_for('main.index') }}">
+            <i class="bi bi-house-door me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.endpoint == 'main.about' }}"
+             href="{{ url_for('main.about') }}">
+            <i class="bi bi-info-circle me-1"></i>About
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.blueprint == 'donors' }}"
+             href="{{ url_for('donors.list_donors') }}">
+            <i class="bi bi-people me-1"></i>Donors
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.blueprint == 'requests' }}"
+             href="{{ url_for('requests.list_requests') }}">
+            <i class="bi bi-droplet me-1"></i>Requests
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.endpoint == 'main.dashboard' }}"
+             href="{{ url_for('main.dashboard') }}">
+            <i class="bi bi-bar-chart me-1"></i>Dashboard
+          </a>
+        </li>
+
+        <!-- ── SESSION-AWARE LINKS ─────────────────────────────────── -->
+        {% if current_user.is_logged_in %}
+
+          {% if current_user.is_admin %}
+            <!-- Admin is logged in -->
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.blueprint == 'admin' }}"
+                 href="{{ url_for('admin.panel') }}">
+                <i class="bi bi-shield-lock me-1"></i>Admin
+              </a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <div class="navbar-user-chip">
+                <i class="bi bi-shield-fill-check text-warning me-1"></i>
+                <span>{{ current_user.user_name }}</span>
+              </div>
+            </li>
+            <li class="nav-item ms-lg-1">
+              <a class="btn btn-outline-light btn-sm px-3"
+                 href="{{ url_for('auth.logout') }}"
+                 id="nav-logout-btn">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </a>
+            </li>
+
+          {% elif current_user.is_donor %}
+            <!-- Donor is logged in -->
+            <li class="nav-item ms-lg-2">
+              <a href="{{ url_for('auth.donor_dashboard') }}"
+                 class="navbar-user-chip text-decoration-none {{ 'active-chip' if request.blueprint == 'auth' }}">
+                <span class="navbar-blood-badge">{{ current_user.blood_group }}</span>
+                <span>{{ current_user.user_name.split()[0] }}</span>
+              </a>
+            </li>
+            <li class="nav-item ms-lg-1">
+              <a class="btn btn-outline-light btn-sm px-3"
+                 href="{{ url_for('auth.logout') }}"
+                 id="nav-donor-logout-btn">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </a>
+            </li>
+          {% endif %}
+
+        {% else %}
+          <!-- Not logged in — show Login / Register CTAs -->
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-donate btn-sm px-3"
+               href="{{ url_for('auth.register') }}"
+               id="nav-register-btn">
+              <i class="bi bi-person-plus me-1"></i>Register
+            </a>
+          </li>
+          <li class="nav-item ms-lg-1">
+            <a class="btn btn-request btn-sm px-3"
+               href="{{ url_for('auth.donor_login') }}"
+               id="nav-login-btn">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Dark Mode Toggle -->
+        <li class="nav-item ms-lg-3 d-flex align-items-center">
+          <button class="btn btn-sm btn-outline-secondary rounded-circle theme-toggle" id="themeToggleBtn" style="width:32px; height:32px; padding:0; display:flex; align-items:center; justify-content:center;">
+            <i class="bi bi-moon-fill" id="themeIcon"></i>
+          </button>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================================================
+     FLASH MESSAGES
+     ========================================================================= -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3 mt-5">
+      {% for category, message in messages %}
+        <div class="toast align-items-center text-bg-{{ 'danger' if category=='error' else ('success' if category=='success' else ('warning' if category=='warning' else 'primary')) }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+          <div class="d-flex">
+            <div class="toast-body fw-medium">
+              <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- =========================================================================
+     PAGE CONTENT
+     ========================================================================= -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- =========================================================================
+     MODERN FOOTER
+     ========================================================================= -->
+<footer class="site-footer bg-dark text-white pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row gy-4">
+      
+      <!-- Brand & About -->
+      <div class="col-lg-4 col-md-6">
+        <a class="navbar-brand d-flex align-items-center gap-2 mb-3 text-white text-decoration-none" href="{{ url_for('main.index') }}">
+          <span class="brand-icon fs-3">🩸</span>
+          <span class="brand-text fs-4 fw-bold">BloodLink</span>
+        </a>
+        <p class="text-white-50 mb-4 pe-lg-4">
+          A modern blood donation management platform dedicated to connecting donors with patients in need. Every drop counts.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="https://twitter.com/BloodLinkHQ" target="_blank" class="text-white-50 text-decoration-none bg-secondary bg-opacity-25 rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; transition: 0.3s;" onmouseover="this.classList.replace('text-white-50', 'text-white'); this.classList.replace('bg-secondary', 'bg-danger')" onmouseout="this.classList.replace('text-white', 'text-white-50'); this.classList.replace('bg-danger', 'bg-secondary')">
+            <i class="bi bi-twitter-x"></i>
+          </a>
+          <a href="https://facebook.com/BloodLinkHQ" target="_blank" class="text-white-50 text-decoration-none bg-secondary bg-opacity-25 rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; transition: 0.3s;" onmouseover="this.classList.replace('text-white-50', 'text-white'); this.classList.replace('bg-secondary', 'bg-danger')" onmouseout="this.classList.replace('text-white', 'text-white-50'); this.classList.replace('bg-danger', 'bg-secondary')">
+            <i class="bi bi-facebook"></i>
+          </a>
+          <a href="https://instagram.com/BloodLinkHQ" target="_blank" class="text-white-50 text-decoration-none bg-secondary bg-opacity-25 rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; transition: 0.3s;" onmouseover="this.classList.replace('text-white-50', 'text-white'); this.classList.replace('bg-secondary', 'bg-danger')" onmouseout="this.classList.replace('text-white', 'text-white-50'); this.classList.replace('bg-danger', 'bg-secondary')">
+            <i class="bi bi-instagram"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-lg-2 col-md-6">
+        <h5 class="text-white mb-3 fw-bold">Quick Links</h5>
+        <ul class="list-unstyled d-flex flex-column gap-2">
+          <li><a href="{{ url_for('main.index') }}" class="text-white-50 text-decoration-none footer-hover-link">Home</a></li>
+          <li><a href="{{ url_for('donors.list_donors') }}" class="text-white-50 text-decoration-none footer-hover-link">Find Donors</a></li>
+          <li><a href="{{ url_for('requests.list_requests') }}" class="text-white-50 text-decoration-none footer-hover-link">Blood Requests</a></li>
+          <li><a href="{{ url_for('main.dashboard') }}" class="text-white-50 text-decoration-none footer-hover-link">Live Dashboard</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="col-lg-2 col-md-6">
+        <h5 class="text-white mb-3 fw-bold">Support</h5>
+        <ul class="list-unstyled d-flex flex-column gap-2">
+          <li><a href="{{ url_for('main.faq') }}" class="text-white-50 text-decoration-none footer-hover-link">FAQ</a></li>
+          <li><a href="{{ url_for('main.contact') }}" class="text-white-50 text-decoration-none footer-hover-link">Contact Us</a></li>
+          <li><a href="{{ url_for('main.privacy') }}" class="text-white-50 text-decoration-none footer-hover-link">Privacy Policy</a></li>
+          <li><a href="{{ url_for('main.terms') }}" class="text-white-50 text-decoration-none footer-hover-link">Terms of Service</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-lg-4 col-md-6">
+        <h5 class="text-white mb-3 fw-bold">Contact Info</h5>
+        <ul class="list-unstyled d-flex flex-column gap-3 text-white-50">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-geo-alt-fill text-danger mt-1"></i>
+            <span>123 Health Avenue, Medical District<br>New Delhi, India 110001</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <i class="bi bi-envelope-fill text-danger"></i>
+            <span>support@bloodlink.com</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <i class="bi bi-telephone-fill text-danger"></i>
+            <span>+91 98765 43210</span>
+          </li>
+        </ul>
+      </div>
+      
+    </div>
+
+    <hr class="border-secondary mt-5 mb-4">
+    
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <p class="text-white-50 mb-0 small">&copy; 2024 BloodLink. All rights reserved.</p>
+      </div>
+      <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+        <span class="badge bg-secondary bg-opacity-25 text-white-50 fw-normal">Built with Flask & Bootstrap 5</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-hover-link { transition: color 0.2s; }
+  .footer-hover-link:hover { color: #dc2626 !important; text-decoration: none; }
+  /* Navbar Glassmorphism */
+  .navbar.sticky-top {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  }
+  .navbar-dark .navbar-nav .nav-link { color: #1e293b !important; font-weight: 500; }
+  .navbar-dark .navbar-nav .nav-link.active, .navbar-dark .navbar-nav .nav-link:hover { color: #dc2626 !important; }
+  .navbar-dark .navbar-brand .brand-text { color: #0f172a !important; }
+  .navbar-toggler-icon { filter: invert(1); }
+</style>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // 1. Loading Spinner Logic
+  window.addEventListener("load", function() {
+    const loader = document.getElementById("global-loader");
+    if(loader) {
+      loader.classList.add("hidden");
+      setTimeout(() => loader.style.display = 'none', 500); // Wait for transition
+    }
+  });
+
+  // 2. Initialize Bootstrap Toasts
+  document.addEventListener("DOMContentLoaded", function() {
+    var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+    var toastList = toastElList.map(function (toastEl) {
+      return new bootstrap.Toast(toastEl).show()
+    });
+  });
+
+  // 3. Dark Mode Toggle Logic
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeIcon = document.getElementById('themeIcon');
+  const currentTheme = localStorage.getItem('theme') || 'light';
+
+  if (currentTheme === 'dark') {
+    document.body.setAttribute('data-theme', 'dark');
+    if(themeIcon) themeIcon.className = 'bi bi-sun-fill text-warning';
+  }
+
+  if(themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      let theme = document.body.getAttribute('data-theme');
+      if (theme === 'dark') {
+        document.body.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        themeIcon.className = 'bi bi-moon-fill';
+      } else {
+        document.body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        themeIcon.className = 'bi bi-sun-fill text-warning';
+      }
+    });
+  }
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

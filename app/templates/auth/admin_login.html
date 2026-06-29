@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+  <!-- Animated background blobs -->
+  <div class="auth-blob auth-blob--1"></div>
+  <div class="auth-blob auth-blob--2"></div>
+
+  <div class="container py-5">
+    <div class="row justify-content-center align-items-center min-vh-auth">
+      <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+
+        <!-- Card -->
+        <div class="auth-card shadow-xl animate-fadein">
+
+          <!-- Card Left Strip -->
+          <div class="auth-card__strip auth-card__strip--dark"></div>
+
+          <div class="auth-card__body">
+
+            <!-- Header -->
+            <div class="auth-header text-center mb-4">
+              <div class="auth-icon-wrap auth-icon-wrap--dark mx-auto mb-3">
+                <i class="bi bi-shield-lock-fill"></i>
+              </div>
+              <h1 class="auth-title">Admin Portal</h1>
+              <p class="auth-subtitle">Sign in to manage BloodLink</p>
+            </div>
+
+            <!-- Flash messages (inline) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3 mb-3" role="alert">
+                    <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }}-fill me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form method="POST"
+                  action="{{ url_for('auth.admin_login') }}"
+                  novalidate
+                  id="admin-login-form">
+              {{ form.hidden_tag() }}
+
+              <!-- Username -->
+              <div class="auth-field mb-4">
+                <label class="auth-label" for="username">
+                  <i class="bi bi-person-badge me-2"></i>Username
+                </label>
+                <div class="auth-input-wrap">
+                  <i class="bi bi-person auth-input-icon"></i>
+                  {{ form.username(
+                      class="auth-input " + ("auth-input--error" if form.username.errors else ""),
+                      id="username"
+                  ) }}
+                </div>
+                {% for error in form.username.errors %}
+                  <p class="auth-field-error">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                  </p>
+                {% endfor %}
+              </div>
+
+              <!-- Password -->
+              <div class="auth-field mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                  <label class="auth-label" for="password">
+                    <i class="bi bi-lock me-2"></i>Password
+                  </label>
+                </div>
+                <div class="auth-input-wrap">
+                  <i class="bi bi-lock auth-input-icon"></i>
+                  {{ form.password(
+                      class="auth-input " + ("auth-input--error" if form.password.errors else ""),
+                      id="password"
+                  ) }}
+                  <button type="button"
+                          class="auth-toggle-pass"
+                          onclick="togglePassword('password', this)"
+                          tabindex="-1"
+                          id="toggle-pass-btn">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                {% for error in form.password.errors %}
+                  <p class="auth-field-error">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                  </p>
+                {% endfor %}
+              </div>
+
+              <!-- Default credentials hint (dev only) -->
+              <div class="auth-hint mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                Default credentials: <code>admin</code> / <code>admin123</code>
+              </div>
+
+              <!-- Submit -->
+              <button type="submit"
+                      class="btn auth-btn auth-btn--dark w-100"
+                      id="admin-login-btn">
+                <i class="bi bi-shield-lock me-2"></i>
+                Login to Admin Panel
+              </button>
+
+            </form>
+
+            <!-- Footer Links -->
+            <div class="auth-footer text-center mt-4">
+              <a href="{{ url_for('auth.donor_login') }}" class="auth-link">
+                <i class="bi bi-person-heart me-1"></i>Donor Login
+              </a>
+              <span class="auth-sep">·</span>
+              <a href="{{ url_for('main.index') }}" class="auth-link">
+                <i class="bi bi-house me-1"></i>Home
+              </a>
+            </div>
+
+          </div><!-- /auth-card__body -->
+        </div><!-- /auth-card -->
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(fieldId, btn) {
+  const field = document.getElementById(fieldId);
+  const icon  = btn.querySelector('i');
+  if (field.type === 'password') {
+    field.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    field.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

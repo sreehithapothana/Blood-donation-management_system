@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Save Lives, Donate Blood{% endblock %}
+
+{% block head %}
+<!-- Include the specific CSS for the landing page -->
+<link href="{{ url_for('static', filename='css/landing.css') }}" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<!-- =========================================================================
+     HERO SECTION
+     ========================================================================= -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 text-center text-lg-start" data-aos="fade-right">
+        <h1 class="hero-title">
+          Every Drop Counts.<br>
+          <span>Become a Hero.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Join our modern platform connecting generous blood donors with patients in critical need. Together, we can ensure no life is lost due to a shortage of blood.
+        </p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3 mt-4">
+          <a href="{{ url_for('auth.register') }}" class="btn hero-btn hero-btn-primary">
+            <i class="bi bi-person-plus-fill me-2"></i>Become a Donor
+          </a>
+          <a href="{{ url_for('requests.add_request') }}" class="btn hero-btn hero-btn-outline">
+            <i class="bi bi-heart-pulse-fill me-2"></i>Request Blood
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 mt-5 mt-lg-0" data-aos="fade-left">
+        <div class="hero-illustration-container">
+          <div class="hero-pulse-circle"></div>
+          <!-- Animated SVG Blood Drop -->
+          <svg class="blood-drop-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#bloodGrad)" d="M100,20 C100,20 20,120 20,180 C20,224.183 55.817,260 100,260 C144.183,260 180,224.183 180,180 C180,120 100,20 100,20 Z" />
+            <path fill="rgba(255,255,255,0.2)" d="M140,160 C155,180 150,220 100,240 C140,240 170,200 140,160 Z" />
+            <!-- White cross in the center -->
+            <rect x="90" y="150" width="20" height="60" fill="#ffffff" rx="5" />
+            <rect x="70" y="170" width="60" height="20" fill="#ffffff" rx="5" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     STATISTICS SECTION
+     ========================================================================= -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="stat-item">
+          <div class="stat-number">{{ total_donors }}</div>
+          <div class="stat-label">Registered Donors</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="200">
+        <div class="stat-item">
+          <div class="stat-number">{{ active_donors }}</div>
+          <div class="stat-label">Available Now</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="300">
+        <div class="stat-item">
+          <div class="stat-number text-orange">{{ pending_requests }}</div>
+          <div class="stat-label">Open Requests</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="400">
+        <div class="stat-item">
+          <div class="stat-number text-danger">{{ critical_requests }}</div>
+          <div class="stat-label">Critical Cases</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     BENEFITS SECTION
+     ========================================================================= -->
+<section class="benefits-section">
+  <div class="container">
+    <div class="section-heading" data-aos="fade-up">
+      <h2 class="section-title">Why Donate Blood?</h2>
+      <p class="section-subtitle">A single donation can save up to three lives. Discover the impact and benefits of being a blood donor.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="benefit-card">
+          <div class="benefit-icon"><i class="bi bi-heart-pulse"></i></div>
+          <h4 class="benefit-title">Save Lives</h4>
+          <p class="benefit-desc">Every drop of your blood is a lifeline for accident victims, surgery patients, and those battling severe illnesses.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="benefit-card">
+          <div class="benefit-icon"><i class="bi bi-activity"></i></div>
+          <h4 class="benefit-title">Health Benefits</h4>
+          <p class="benefit-desc">Donating blood stimulates the production of new blood cells and provides a free mini health check-up.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="benefit-card">
+          <div class="benefit-icon"><i class="bi bi-people"></i></div>
+          <h4 class="benefit-title">Community Impact</h4>
+          <p class="benefit-desc">Join a community of heroes. Your contribution directly supports the healthcare infrastructure of your city.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     AVAILABLE BLOOD STOCK
+     ========================================================================= -->
+<section class="stock-section">
+  <div class="container">
+    <div class="section-heading" data-aos="fade-up">
+      <h2 class="section-title">Live Blood Stock</h2>
+      <p class="section-subtitle">Real-time inventory of available blood units in our network.</p>
+    </div>
+    <div class="stock-grid" data-aos="fade-up" data-aos-delay="200">
+      {% if blood_stock %}
+        {% for stock in blood_stock %}
+          {% set status_class = 'stock-good' if stock.units_available > 5 else ('stock-low' if stock.units_available > 0 else 'stock-critical') %}
+          <a href="{{ url_for('donors.list_donors', blood_group=stock.blood_group) }}" class="stock-card {{ status_class }}">
+            <div class="stock-status-dot"></div>
+            <div class="stock-bg-icon">{{ stock.blood_group }}</div>
+            <div class="stock-units">{{ stock.units_available }} units</div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="col-12 text-center w-100">
+          <p class="text-muted">Stock data not yet initialized. Admin needs to set it up.</p>
+        </div>
+      {% endif %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('donors.list_donors') }}" class="btn hero-btn hero-btn-outline">
+        <i class="bi bi-search me-2"></i>Search All Donors
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     TESTIMONIALS SECTION
+     ========================================================================= -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-heading" data-aos="fade-up">
+      <h2 class="section-title">Voices of Hope</h2>
+      <p class="section-subtitle">Hear from our community of donors and those whose lives were changed.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="testimonial-card">
+          <i class="bi bi-quote testimonial-quote-icon"></i>
+          <p class="testimonial-text">"I needed blood urgently for my father's surgery. BloodLink connected us with a donor within an hour. I can't thank this platform enough."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">P</div>
+            <div class="author-info">
+              <h6>Priya Sharma</h6>
+              <p>Patient's Daughter</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="testimonial-card">
+          <i class="bi bi-quote testimonial-quote-icon"></i>
+          <p class="testimonial-text">"Donating blood takes only 15 minutes of my time, but knowing it could save a life gives me a profound sense of purpose. Highly recommend registering!"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">R</div>
+            <div class="author-info">
+              <h6>Rahul Verma</h6>
+              <p>Regular Donor (O+)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     FAQ SECTION
+     ========================================================================= -->
+<section class="faq-section">
+  <div class="container">
+    <div class="section-heading" data-aos="fade-up">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <p class="section-subtitle">Everything you need to know about donating and requesting blood.</p>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
+        <div class="accordion faq-accordion" id="faqAccordion">
+          
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                Who is eligible to donate blood?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                Generally, anyone between the ages of 18 and 65, weighing at least 50 kg, and in good overall health can donate blood. You should not donate if you have a cold, flu, sore throat, cold sore, stomach bug, or any other infection.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                How often can I donate blood?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                Men can donate whole blood every 12 weeks (3 months), and women can donate every 16 weeks (4 months). This allows your body enough time to replenish its red blood cell supply.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                Is the blood donation process safe?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                Yes, completely. New, sterile, disposable equipment is used for each donor, so there is no risk of contracting a blood-borne infection through the donation process.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Optionally include AOS (Animate on Scroll) library for scroll animations -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 800,
+    once: true,
+    offset: 50
+  });
+</script>
+{% endblock %}
